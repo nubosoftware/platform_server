@@ -67,10 +67,16 @@ dist:
 dist/pulseaudio-user: src/pulseaudio-user-gst.cpp dist
 	g++ $< -o $@ -lpulse -lpthread -lpulse-simple `pkg-config --cflags --libs gstreamer-1.0`
 
-dist/restserver.js: $(src_js_files_list) dist
+# host node_modules for the webpack bundles (webpack, babel, the obfuscator; nodeExternals keeps every package out of
+# the bundle): exactly the committed lockfile. npm ci replaces node_modules, so the stamp exists only after it ran.
+node_modules/.npm-ci.stamp: package.json package-lock.json
+	npm ci --ignore-scripts
+	touch $@
+
+dist/restserver.js: $(src_js_files_list) node_modules/.npm-ci.stamp dist
 	node --max_old_space_size=10240 ./node_modules/webpack/bin/webpack.js --progress=profile --mode production --config webpack.config-restserver.js
 
-dist/audiomanager.js: src/audiomanager.js dist
+dist/audiomanager.js: src/audiomanager.js node_modules/.npm-ci.stamp dist
 	node --max_old_space_size=10240 ./node_modules/webpack/bin/webpack.js --progress=profile --mode production --config webpack.config-audiomanager.js
 
 # docker: deb

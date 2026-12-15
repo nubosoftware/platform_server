@@ -11,4 +11,3 @@ debbuild
 dist
 pulseaudio-service
 pulseaudio-user
-package-lock.json
