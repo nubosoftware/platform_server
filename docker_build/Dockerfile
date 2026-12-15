@@ -65,6 +65,7 @@ RUN sed -i /imklog/s/module/#module/ /etc/rsyslog.conf
 # copy files to target dir
 RUN mkdir -p ${TARGET_DIR}
 COPY package.json ${TARGET_DIR}/.
+COPY package-lock.json ${TARGET_DIR}/.
 COPY webpack.config.js ${TARGET_DIR}/.
 ADD src ${TARGET_DIR}/src
 WORKDIR ${TARGET_DIR}
@@ -74,8 +75,8 @@ RUN echo "BUILD_TIME: $(date -u +"%Y-%m-%dT%H:%M:%SZ")" >> version.txt
 # add build essential
 RUN apt install -y build-essential
 
-# prepare the module
-RUN npm install
+# prepare the module: exactly the committed lockfile; only the native modules run their build
+RUN npm ci --ignore-scripts && npm rebuild cpu-features dtrace-provider ssh2 unix-dgram
 
 # remove build-essntial
 RUN apt-get --purge autoremove -y build-essential
