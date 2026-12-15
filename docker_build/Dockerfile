@@ -76,7 +76,9 @@ RUN echo "BUILD_TIME: $(date -u +"%Y-%m-%dT%H:%M:%SZ")" >> version.txt
 RUN apt install -y build-essential
 
 # prepare the module: exactly the committed lockfile; only the native modules run their build
-RUN npm ci --ignore-scripts && npm rebuild cpu-features dtrace-provider ssh2 unix-dgram
+# --omit=dev: the bundles in dist/ are built on the host before this image (Makefile), so webpack, babel and the
+# obfuscator (and their vulnerabilities) stay out of it
+RUN npm ci --omit=dev --ignore-scripts && npm rebuild cpu-features dtrace-provider ssh2 unix-dgram
 
 # remove build-essntial
 RUN apt-get --purge autoremove -y build-essential
